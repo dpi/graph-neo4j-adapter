@@ -1,0 +1,25 @@
+{
+    "name": "dpi/graph-neo4j-adapter",
+    "description": "The Neo4j adapter for dpi/graph-core: bolt:// (or neo4j://) connections over Bolt, in pure PHP (needs a Neo4j 5 server)",
+    "type": "library",
+    "license": "BSD-3-Clause",
+    "require": {
+        "php": ">=8.5",
+        "dpi/graph-core": "^0.1",
+        "laudis/neo4j-php-client": "^3.6.1",
+        "thecodingmachine/safe": "^3.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "Dpi\\Graph\\Adapter\\Bridge\\Neo4j\\": ""
+        },
+        "exclude-from-classmap": [
+            "/Tests/"
+        ]
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
