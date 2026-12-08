@@ -40,7 +40,7 @@ final class Neo4jAdapter extends Adapter\Cypher\AbstractCypherAdapter
      *
      * Neo4j names are case-sensitive.
      */
-    private const NAMESPACE = '/^[A-Za-z][A-Za-z0-9_]{0,63}$/';
+    private const NAMESPACE_PATTERN = '/^[A-Za-z][A-Za-z0-9_]{0,63}$/';
     private const NAMESPACE_RULE = 'a letter then up to 63 letters, digits or underscores';
 
     private ?bool $apoc = null;
@@ -55,7 +55,7 @@ final class Neo4jAdapter extends Adapter\Cypher\AbstractCypherAdapter
         private readonly ClientInterface $client,
         private readonly ?string $namespace = null,
     ) {
-        Adapter\Storage\GraphNamespace::check($namespace, self::NAMESPACE, self::NAMESPACE_RULE);
+        Adapter\Storage\GraphNamespace::check($namespace, self::NAMESPACE_PATTERN, self::NAMESPACE_RULE);
     }
 
     /**
@@ -105,7 +105,7 @@ final class Neo4jAdapter extends Adapter\Cypher\AbstractCypherAdapter
     #[\Override]
     public function acceptsNamespace(string $namespace): bool
     {
-        return 1 === preg_match(self::NAMESPACE, $namespace);
+        return 1 === preg_match(self::NAMESPACE_PATTERN, $namespace);
     }
 
     /**
@@ -116,8 +116,8 @@ final class Neo4jAdapter extends Adapter\Cypher\AbstractCypherAdapter
     public function namespaces(): array
     {
         $namespaces = array_unique([
-            ...Adapter\Storage\GraphNamespace::extract(array_map(static fn (array $row): string => Support\Value::string($row['name']), $this->query('SHOW CONSTRAINTS YIELD name RETURN name')), '/^graph_node_qualified_id_(.+)$/', self::NAMESPACE),
-            ...Adapter\Storage\GraphNamespace::extract(array_map(static fn (array $row): string => Support\Value::string($row['label']), $this->query('CALL db.labels() YIELD label RETURN label')), '/^Node_(.+)$/', self::NAMESPACE),
+            ...Adapter\Storage\GraphNamespace::extract(array_map(static fn (array $row): string => Support\Value::string($row['name']), $this->query('SHOW CONSTRAINTS YIELD name RETURN name')), '/^graph_node_qualified_id_(.+)$/', self::NAMESPACE_PATTERN),
+            ...Adapter\Storage\GraphNamespace::extract(array_map(static fn (array $row): string => Support\Value::string($row['label']), $this->query('CALL db.labels() YIELD label RETURN label')), '/^Node_(.+)$/', self::NAMESPACE_PATTERN),
         ]);
         sort($namespaces);
 
