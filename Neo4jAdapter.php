@@ -70,7 +70,7 @@ final class Neo4jAdapter extends Adapter\Cypher\AbstractCypherAdapter
         foreach ($this->constraints() as $name => [$label, $property]) {
             $this->query("CREATE CONSTRAINT {$name} IF NOT EXISTS FOR (x:{$label}) REQUIRE x.{$property} IS UNIQUE", write: true);
         }
-        $this->query('CREATE INDEX ' . $this->name('graph_node_id_property') . " IF NOT EXISTS FOR (x:Node) ON (x.{$this->idProperty()})", write: true);
+        $this->query('CREATE INDEX ' . $this->name('graph_node_id_property') . ' IF NOT EXISTS FOR (x:Node) ON (' . Adapter\Cypher\CypherFilter::property('x', $this->idProperty()) . ')', write: true);
         $this->resetEarlierLayout();
     }
 
